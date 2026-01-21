@@ -8,15 +8,15 @@ class MyServer < Enet::Server
   end
 
   def on_connect(event)
-    puts "#{event.peer.to_s} connected"
+    puts "#{event.peer} connected"
   end
 
   def on_disconnected(event)
-    puts "#{event.peer.to_s} connected"
+    puts "#{event.peer} connected"
   end
 
   def on_receive(event)
-    puts "#{event.peer.to_s} received data"
+    puts "#{event.peer} received data"
     peer = event.peer
 
     unless peer.nil?
