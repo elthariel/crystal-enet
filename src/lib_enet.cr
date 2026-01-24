@@ -1,4 +1,8 @@
 @[Link("enet")]
+{% if flag?(:win32) %}
+  @[Link("winmm")]
+  @[Link("ws2_32")]
+{% end %}
 lib LibEnet
   # Configuration constants
   HOST_RECEIVE_BUFFER_SIZE          = 256 * 1024
@@ -24,7 +28,7 @@ lib LibEnet
   PEER_PING_INTERVAL                 =   500
   PEER_UNSEQUENCED_WINDOWS           =    64
   PEER_UNSEQUENCED_WINDOW_SIZE       =  1024
-  PEER_UNSEQUENCED_WINDOW_SIZE_DIV32 = PEER_UNSEQUENCED_WINDOW_SIZE / 32
+  PEER_UNSEQUENCED_WINDOW_SIZE_DIV32 = PEER_UNSEQUENCED_WINDOW_SIZE // 32
   PEER_FREE_UNSEQUENCED_WINDOWS      =     32
   PEER_RELIABLE_WINDOWS              =     16
   PEER_RELIABLE_WINDOW_SIZE          = 0x1000
