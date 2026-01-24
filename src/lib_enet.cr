@@ -3,7 +3,7 @@
   @[Link("winmm")]
   @[Link("ws2_32")]
 {% end %}
-lib LibEnet
+lib LibENet
   # Configuration constants
   HOST_RECEIVE_BUFFER_SIZE          = 256 * 1024
   HOST_SEND_BUFFER_SIZE             = 256 * 1024
@@ -180,43 +180,43 @@ lib LibEnet
   PORT_ANY       =          0
 
   # Global functions
-  fun enet_initialize : Int32
-  fun enet_deinitialize : Void
-  fun enet_linked_version : UInt32
+  fun initialize = enet_initialize : Int32
+  fun deinitialize = enet_deinitialize : Void
+  fun linked_version = enet_linked_version : UInt32
 
   # Address functions
-  fun enet_address_get_host(Address*, LibC::Char*, LibC::SizeT) : Int32
-  fun enet_address_get_host_ip(Address*, LibC::Char*, LibC::SizeT) : Int32
-  fun enet_address_set_host(Address*, LibC::Char*) : Int32
+  fun address_get_host = enet_address_get_host(Address*, LibC::Char*, LibC::SizeT) : Int32
+  fun address_get_host_ip = enet_address_get_host_ip(Address*, LibC::Char*, LibC::SizeT) : Int32
+  fun address_set_host = enet_address_set_host(Address*, LibC::Char*) : Int32
 
   # Host functions
-  fun enet_host_create(Address*, LibC::SizeT, LibC::SizeT, UInt32, UInt32) : Host*
-  fun enet_host_destroy(Host*) : Void
-  fun enet_host_flush(Host*) : Void
-  fun enet_host_service(Host*, Event*, UInt32) : Int32
-  fun enet_host_connect(Host*, Address*, LibC::SizeT, UInt32) : Pointer(Peer)
-  fun enet_host_bandwidth_limit(Host*, UInt32, UInt32)
-  fun enet_host_bandwidth_throttle(Host*)
-  fun enet_host_broadcast(Host*, UInt8, Packet*)
-  fun enet_host_channel_limit(Host*, LibC::SizeT)
-  fun enet_host_check_events(Host*, Event*) : Int32
+  fun host_create = enet_host_create(Address*, LibC::SizeT, LibC::SizeT, UInt32, UInt32) : Host*
+  fun host_destroy = enet_host_destroy(Host*) : Void
+  fun host_flush = enet_host_flush(Host*) : Void
+  fun host_service = enet_host_service(Host*, Event*, UInt32) : Int32
+  fun host_connect = enet_host_connect(Host*, Address*, LibC::SizeT, UInt32) : Pointer(Peer)
+  fun host_bandwidth_limit = enet_host_bandwidth_limit(Host*, UInt32, UInt32)
+  fun host_bandwidth_throttle = enet_host_bandwidth_throttle(Host*)
+  fun host_broadcast = enet_host_broadcast(Host*, UInt8, Packet*)
+  fun host_channel_limit = enet_host_channel_limit(Host*, LibC::SizeT)
+  fun host_check_events = enet_host_check_events(Host*, Event*) : Int32
 
   # Peer functions
-  fun enet_peer_send(Peer*, UInt8, Packet*) : Int32
-  fun enet_peer_receive(Peer*, UInt8) : Pointer(Packet)
-  fun enet_peer_ping(Peer*)
-  fun enet_peer_ping_interval(Peer*, UInt32)
-  fun enet_peer_timeout(Peer*, UInt32, UInt32, UInt32)
-  fun enet_peer_reset(Peer*)
-  fun enet_peer_reset_queues(Peer*)
-  fun enet_peer_disconnect(Peer*, UInt32)
-  fun enet_peer_disconnect_later(Peer*, UInt32)
-  fun enet_peer_disconnect_now(Peer*, UInt32)
-  fun enet_peer_throttle(Peer*, UInt32) : Int32
+  fun peer_send = enet_peer_send(Peer*, UInt8, Packet*) : Int32
+  fun peer_receive = enet_peer_receive(Peer*, UInt8) : Pointer(Packet)
+  fun peer_ping = enet_peer_ping(Peer*)
+  fun peer_ping_interval = enet_peer_ping_interval(Peer*, UInt32)
+  fun peer_timeout = enet_peer_timeout(Peer*, UInt32, UInt32, UInt32)
+  fun peer_reset = enet_peer_reset(Peer*)
+  fun peer_reset_queues = enet_peer_reset_queues(Peer*)
+  fun peer_disconnect = enet_peer_disconnect(Peer*, UInt32)
+  fun peer_disconnect_later = enet_peer_disconnect_later(Peer*, UInt32)
+  fun peer_disconnect_now = enet_peer_disconnect_now(Peer*, UInt32)
+  fun peer_throttle = enet_peer_throttle(Peer*, UInt32) : Int32
 
   # Packet functions
-  fun enet_crc32(Buffer*, LibC::SizeT) : UInt32
-  fun enet_packet_create(Void*, LibC::SizeT, UInt32) : Pointer(Packet)
-  fun enet_packet_destroy(Packet*)
-  fun enet_packet_resize(Packet*, LibC::SizeT) : Int32
+  fun crc32 = enet_crc32(Buffer*, LibC::SizeT) : UInt32
+  fun packet_create = enet_packet_create(Void*, LibC::SizeT, UInt32) : Pointer(Packet)
+  fun packet_destroy = enet_packet_destroy(Packet*)
+  fun packet_resize = enet_packet_resize(Packet*, LibC::SizeT) : Int32
 end
