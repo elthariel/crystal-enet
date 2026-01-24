@@ -5,7 +5,7 @@ if ARGV.size != 1
   exit 42
 end
 
-class MyClient < Enet::Client
+class MyClient < ENet::Client
   BANDWIDTH = 32_u32 * 1024
 
   def initialize(addr)
@@ -25,8 +25,8 @@ class MyClient < Enet::Client
   end
 end
 
-Enet.init
-puts "Running Enet version: #{Enet.version}"
+ENet.init
+puts "Running ENet version: #{ENet.version}"
 client = MyClient.new(ARGV[0])
 client.run
-Enet.deinit
+ENet.deinit

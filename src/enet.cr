@@ -1,5 +1,5 @@
 #
-# Main module for Enet
+# Main module for ENet
 #
 
 require "./lib_enet"
@@ -16,7 +16,7 @@ macro event_type_query(name)
   end
 end
 
-module Enet
+module ENet
   class Error < Exception
   end
 
@@ -30,17 +30,17 @@ module Enet
   end
 
   def self.init
-    if LibEnet.enet_initialize != 0
+    if LibENet.enet_initialize != 0
       raise FunctionError.new("enet_initialize")
     end
   end
 
   def self.deinit
-    LibEnet.enet_deinitialize
+    LibENet.enet_deinitialize
   end
 
   def self.version : String
-    raw_version = LibEnet.enet_linked_version
+    raw_version = LibENet.enet_linked_version
     major = (raw_version & 0xFF0000) >> 16
     minor = (raw_version & 0xFF00) >> 8
     patch = raw_version & 0xFF
@@ -51,14 +51,14 @@ module Enet
   # Address
   class Address
     def initialize(host : String, port : UInt16)
-      @addr = LibEnet::Address.new
+      @addr = LibENet::Address.new
 
       self.ip = host
       self.port = port
     end
 
     def initialize(host_and_port : String)
-      @addr = LibEnet::Address.new
+      @addr = LibENet::Address.new
 
       split = host_and_port.split(":")
       raise "Use host:port format when creating an Address" if split.size != 2
@@ -69,7 +69,7 @@ module Enet
       puts "New address: #{to_s}"
     end
 
-    def initialize(other : LibEnet::Address)
+    def initialize(other : LibENet::Address)
       @addr = other
     end
 
@@ -88,7 +88,7 @@ module Enet
     end
 
     def ip=(value : String)
-      LibEnet.enet_address_set_host(pointerof(@addr), value.to_unsafe)
+      LibENet.enet_address_set_host(pointerof(@addr), value.to_unsafe)
     end
 
     def to_s
@@ -113,27 +113,27 @@ module Enet
     end
 
     def send(packet : Packet)
-      # Once a packet is sent, LibEnet own it and will free it
+      # Once a packet is sent, LibENet own it and will free it
       packet.disown!
 
       # Send the packet
-      LibEnet.enet_peer_send(@peer, @channel, packet) == 0
+      LibENet.enet_peer_send(@peer, @channel, packet) == 0
     end
 
     def receive
-      packet = LibEnet.enet_peer_receive(@peer, @channel)
+      packet = LibENet.enet_peer_receive(@peer, @channel)
 
       Packet.new packet unless packet.null?
     end
   end
 
   class Packet
-    alias Flag = LibEnet::PacketFlag
+    alias Flag = LibENet::PacketFlag
 
     def initialize(ptr : Void*, size : LibC::SizeT,
                    flags : UInt32 = Flag::Reliable.value)
       @owned = true
-      @packet = LibEnet.enet_packet_create(ptr, size, flags)
+      @packet = LibENet.enet_packet_create(ptr, size, flags)
 
       raise NullPointerError.new if @packet.null?
     end
@@ -146,14 +146,14 @@ module Enet
       initialize(str.to_slice, flags)
     end
 
-    def initialize(packet : LibEnet::Packet*, owned = true)
+    def initialize(packet : LibENet::Packet*, owned = true)
       @owned = owned
       @packet = packet
       raise NullPointerError.new if @packet.null?
     end
 
     def finalize
-      LibEnet.enet_packet_destroy(@packet) if @owned
+      LibENet.enet_packet_destroy(@packet) if @owned
     end
 
     def size
@@ -190,40 +190,40 @@ module Enet
   end
 
   class Peer
-    def initialize(peer_ptr : LibEnet::Peer*)
+    def initialize(peer_ptr : LibENet::Peer*)
       @peer = peer_ptr
-      raise Enet::NullPointerError.new if @peer.null?
+      raise ENet::NullPointerError.new if @peer.null?
     end
 
     #
     # Library functions calls
     #
     def ping
-      LibEnet.enet_peer_ping(@peer)
+      LibENet.enet_peer_ping(@peer)
     end
 
     def ping_interval(interval)
-      LibEnet.enet_peer_ping_interval(@peer, interval)
+      LibENet.enet_peer_ping_interval(@peer, interval)
     end
 
     def timeout(limit, min, max)
-      LibEnet.enet_peer_timeout(@peer, limit, min, max)
+      LibENet.enet_peer_timeout(@peer, limit, min, max)
     end
 
     def disconnect(code)
-      LibEnet.enet_peer_disconnect(@peer, code)
+      LibENet.enet_peer_disconnect(@peer, code)
     end
 
     def disconnect_later(code)
-      LibEnet.enet_peer_disconnect_later(@peer, code)
+      LibENet.enet_peer_disconnect_later(@peer, code)
     end
 
     def disconnect_now(code)
-      LibEnet.enet_peer_disconnect_now(@peer, code)
+      LibENet.enet_peer_disconnect_now(@peer, code)
     end
 
     def reset!
-      LibEnet.enet_peer_reset(@peer)
+      LibENet.enet_peer_reset(@peer)
     end
 
     def channel(id : UInt8 = 0)
@@ -239,23 +239,23 @@ module Enet
 
     def state
       case @peer.value.state
-      when LibEnet::PeerState::Disconnected
+      when LibENet::PeerState::Disconnected
         :disconnected
-      when LibEnet::PeerState::Connecting
+      when LibENet::PeerState::Connecting
         :connecting
-      when LibEnet::PeerState::AckConnect
+      when LibENet::PeerState::AckConnect
         :ack_connect
-      when LibEnet::PeerState::ConnectionPending
+      when LibENet::PeerState::ConnectionPending
         :connection_pending
-      when LibEnet::PeerState::ConnectionSucceeded
+      when LibENet::PeerState::ConnectionSucceeded
         :connection_succeeded
-      when LibEnet::PeerState::Connected
+      when LibENet::PeerState::Connected
         :connected
-      when LibEnet::PeerState::DisconnectLater
+      when LibENet::PeerState::DisconnectLater
         :disconnect_later
-      when LibEnet::PeerState::AckDisconnect
+      when LibENet::PeerState::AckDisconnect
         :ack_disconnect
-      when LibEnet::PeerState::Zombie
+      when LibENet::PeerState::Zombie
         :zombie
       end
     end
@@ -265,7 +265,7 @@ module Enet
     end
 
     def hexdump
-      bytes = @peer.as(UInt8*).to_slice(sizeof(typeof(LibEnet::Peer)))
+      bytes = @peer.as(UInt8*).to_slice(sizeof(typeof(LibENet::Peer)))
       bytes.hexdump
     end
 
@@ -287,41 +287,41 @@ module Enet
       @up_bandwidth = up_bandwidth
 
       if bind_addr.nil?
-        addr = Pointer(LibEnet::Address).null
+        addr = Pointer(LibENet::Address).null
       else
         addr = bind_addr.to_unsafe
       end
-      @host = LibEnet.enet_host_create(addr, peers, channels,
+      @host = LibENet.enet_host_create(addr, peers, channels,
         down_bandwidth, up_bandwidth)
       raise NullPointerError.new("enet_host_create") if @host.null?
     end
 
     def flush
-      LibEnet.enet_host_flush(@host)
+      LibENet.enet_host_flush(@host)
     end
 
     def service(timeout = 1000, &)
-      result = LibEnet.enet_host_service(@host, out event, timeout)
+      result = LibENet.enet_host_service(@host, out event, timeout)
       unless event.peer.null?
         # puts event.peer.value.inspect
       end
 
-      yield Enet::Event.new(pointerof(event))
+      yield ENet::Event.new(pointerof(event))
       result > 0
     end
 
     def connect(address : Address,
                 channels : LibC::SizeT = 32_u64,
                 data : UInt32 = 0_u32) : Peer
-      res = LibEnet.enet_host_connect(@host, address, channels, data)
+      res = LibENet.enet_host_connect(@host, address, channels, data)
 
       raise NullPointerError.new("enet_host_connect") if res.null?
       Peer.new res
     end
 
     def finalize
-      LibEnet.enet_host_destroy(@host)
-      @host = Pointer(LibEnet::Host).null
+      LibENet.enet_host_destroy(@host)
+      @host = Pointer(LibENet::Host).null
     end
 
     def to_unsafe
@@ -403,7 +403,7 @@ module Enet
   end
 
   class Event
-    def initialize(event_ptr : LibEnet::Event*)
+    def initialize(event_ptr : LibENet::Event*)
       @event = event_ptr
 
       raise NullPointerError.new if @event.null?
@@ -423,13 +423,13 @@ module Enet
 
     def event_type
       case @event.value.type
-      when LibEnet::EventType::None
+      when LibENet::EventType::None
         :none
-      when LibEnet::EventType::Connect
+      when LibENet::EventType::Connect
         :connect
-      when LibEnet::EventType::Disconnect
+      when LibENet::EventType::Disconnect
         :disconnect
-      when LibEnet::EventType::Receive
+      when LibENet::EventType::Receive
         :receive
       end
     end
@@ -445,7 +445,7 @@ module Enet
   end
 
   class Client < HostServiceLoop
-    alias State = LibEnet::PeerState
+    alias State = LibENet::PeerState
 
     @peer = uninitialized Peer
     @connected = false
@@ -474,12 +474,12 @@ module Enet
     end
 
     def on_connect(event)
-      puts "Enet::Client: Connection established."
+      puts "ENet::Client: Connection established."
       @connected = true
     end
 
     def on_disconnect(event)
-      puts "Enet::Client: Connection closed."
+      puts "ENet::Client: Connection closed."
       @connected = false
     end
 

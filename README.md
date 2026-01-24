@@ -2,7 +2,7 @@
 
 ENet's purpose is to provide a relatively thin, simple and robust network communication layer on top of UDP (User Datagram Protocol).The primary feature it provides is optional reliable, in-order delivery of packets.
 
-See Enet's documentation here: http://enet.bespin.org/index.html
+See ENet's documentation here: http://enet.bespin.org/index.html
 
 ## Installation
 

@@ -1,6 +1,6 @@
 require "../src/enet"
 
-class MyServer < Enet::Server
+class MyServer < ENet::Server
   BANDWIDTH = 32_u32 * 1024
 
   def initialize
@@ -25,7 +25,7 @@ class MyServer < Enet::Server
   end
 end
 
-Enet.init
+ENet.init
 server = MyServer.new
 server.run
-Enet.deinit
+ENet.deinit
